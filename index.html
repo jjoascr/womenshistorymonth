@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Legacy Builders | Women's History Month - Jack and Jill South Central Region</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;800&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    body { box-sizing: border-box; }
+    .font-display { font-family: 'Playfair Display', serif; }
+    .font-body { font-family: 'Montserrat', sans-serif; }
+
+    .gradient-gold { background: linear-gradient(135deg, #D4AF37 0%, #F4E4BA 50%, #D4AF37 100%); }
+    .gradient-pink { background: linear-gradient(135deg, #FF1493 0%, #FF69B4 50%, #FF1493 100%); }
+    .gradient-hero { background: linear-gradient(135deg, #fef3c7 0%, #fde68a 50%, #fcd34d 100%); }
+
+    .text-gold { color: #D4AF37; }
+    .border-gold { border-color: #D4AF37; }
+    .text-pink { color: #FF1493; }
+    .bg-pink { background-color: #FF1493; }
+    .border-pink { border-color: #FF1493; }
+
+    .card-hover { transition: all 0.3s ease; }
+    .card-hover:hover { transform: translateY(-8px); box-shadow: 0 25px 50px rgba(212, 175, 55, 0.25); }
+
+    .section-divider { height: 1px; background: linear-gradient(90deg, transparent, #D4AF37, transparent); }
+
+    /* PDF Modal */
+    .pdf-modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.9);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .pdf-modal-overlay.open { display: flex; }
+    .pdf-modal-content {
+      position: relative;
+      width: min(1000px, 95vw);
+      height: min(90vh, 800px);
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .pdf-modal-header {
+      background: linear-gradient(135deg, #FF1493 0%, #FF69B4 100%);
+      color: white;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .pdf-modal-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.2);
+      color: white;
+      font-size: 20px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      border: none;
+      transition: background 0.2s;
+    }
+    .pdf-modal-close:hover { background: rgba(255,255,255,0.3); }
+    .pdf-iframe {
+      flex: 1;
+      width: 100%;
+      border: none;
+    }
+    
+    /* Legacy builder card image */
+    .builder-image {
+      aspect-ratio: 3/4;
+      object-fit: cover;
+      filter: grayscale(20%);
+      transition: filter 0.3s;
+    }
+    .card-hover:hover .builder-image {
+      filter: grayscale(0%);
+    }
+
+    /* Filter buttons */
+    .filter-btn {
+      transition: all 0.3s;
+    }
+    .filter-btn.active {
+      background: linear-gradient(135deg, #FF1493 0%, #FF69B4 100%);
+      color: white;
+      border-color: transparent;
+    }
+  </style>
+</head>
+
+<body class="h-full font-body bg-white text-slate-900 overflow-auto">
+  <div class="min-h-full">
+
+    <script>
+      const LINKS = {
+        instagram: "https://www.instagram.com/jjoa_scrwhm/",
+        committee_email: "joanna.m.ross@gmail.com",
+        legacy_booklet_form: "https://docs.google.com/forms/d/e/1FAIpQLScPS4NTA8-TrMl74X4SUv-vy1B6cTnIHhQnlY8RKFdr_L_Fcg/viewform?usp=dialog"
+      };
+
+      // Legacy Builders Data - Add your women here
+      const legacyBuilders = [
+        {
+          id: 1,
+          name: "Dr. Margaret Lawson",
+          city: "Houston, TX",
+          chapter: "South Belt Houston",
+          legacyLine: "Pioneering educator who established scholarship funds for 200+ first-generation college students.",
+          image: "builder-1.jpg", // Update with actual image path
+          pdfUrl: "profiles/margaret-lawson.pdf", // Update with actual PDF path
+          era: "present" // "past" or "present"
+        },
+        {
+          id: 2,
+          name: "Eleanor Washington",
+          city: "Dallas, TX",
+          chapter: "Dallas Chapter",
+          legacyLine: "Civil rights organizer who led voter registration drives across North Texas in the 1960s.",
+          image: "builder-2.jpg",
+          pdfUrl: "profiles/eleanor-washington.pdf",
+          era: "past"
+        },
+        {
+          id: 3,
+          name: "Dr. Aisha Patel",
+          city: "Austin, TX",
+          chapter: "Capital City Chapter",
+          legacyLine: "Tech entrepreneur founding coding academies for young women of color across Central Texas.",
+          image: "builder-3.jpg",
+          pdfUrl: "profiles/aisha-patel.pdf",
+          era: "present"
+        },
+        {
+          id: 4,
+          name: "Josephine Baker-Ross",
+          city: "San Antonio, TX",
+          chapter: "Alamo City Chapter",
+          legacyLine: "First Black female hospital administrator in South Texas, mentoring nurses for three decades.",
+          image: "builder-4.jpg",
+          pdfUrl: "profiles/josephine-baker-ross.pdf",
+          era: "past"
+        },
+        {
+          id: 5,
+          name: "Michelle Thompson",
+          city: "El Paso, TX",
+          chapter: "El Paso-Southern New Mexico",
+          legacyLine: "Community health advocate establishing mobile clinics in underserved border communities.",
+          image: "builder-5.jpg",
+          pdfUrl: "profiles/michelle-thompson.pdf",
+          era: "present"
+        },
+        {
+          id: 6,
+          name: "Rosa Mae Johnson",
+          city: "Fort Worth, TX",
+          chapter: "Fort Worth Chapter",
+          legacyLine: "Business owner whose mentorship program launched 50+ minority-owned businesses.",
+          image: "builder-6.jpg",
+          pdfUrl: "profiles/rosa-mae-johnson.pdf",
+          era: "past"
+        }
+        // Add more builders as needed
+      ];
+    </script>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-sm border-b border-pink/20 shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+        <a href="index.html" class="flex items-center gap-3 hover:opacity-90 transition-opacity">
+          <img src="jjoalogo.jpg" alt="Jack and Jill of America, Inc. logo" class="w-14 h-14 rounded-full object-contain bg-white border border-pink-200 shadow-sm" />
+          <div>
+            <p class="font-display text-pink text-sm">Jack and Jill of America, Inc.</p>
+            <p class="text-xs text-slate-600">South Central Region</p>
+          </div>
+        </a>
+
+        <div class="hidden md:flex items-center gap-6 text-sm text-slate-700 font-medium">
+          <a href="index.html" class="hover:text-pink transition-colors">Home</a>
+          <a href="events.html" class="hover:text-pink transition-colors">Events</a>
+          <a href="legacy-builders.html" class="text-pink font-semibold">Legacy Builders</a>
+          <a href="index.html#sponsor" class="hover:text-pink transition-colors">Sponsor</a>
+          <a href="index.html#booklet" class="hover:text-pink transition-colors">Legacy Booklet</a>
+          <a href="index.html#committee" class="hover:text-pink transition-colors">Committee</a>
+          <a id="nav-instagram" href="#" target="_blank" rel="noopener noreferrer" class="hover:text-pink transition-colors">Instagram</a>
+        </div>
+
+        <button id="mobile-menu-btn" class="md:hidden p-2 text-slate-700 hover:text-pink">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+
+      <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-pink/20">
+        <div class="px-4 py-3 space-y-2">
+          <a href="index.html" class="block py-2 text-slate-700 hover:text-pink">Home</a>
+          <a href="events.html" class="block py-2 text-slate-700 hover:text-pink">Events</a>
+          <a href="legacy-builders.html" class="block py-2 text-pink font-semibold">Legacy Builders</a>
+          <a href="index.html#sponsor" class="block py-2 text-slate-700 hover:text-pink">Sponsor</a>
+          <a href="index.html#booklet" class="block py-2 text-slate-700 hover:text-pink">Legacy Booklet</a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero -->
+    <header class="gradient-hero min-h-[50vh] flex items-center justify-center relative overflow-hidden pt-20">
+      <div class="absolute inset-0 opacity-20">
+        <div class="absolute top-20 right-10 w-72 h-72 rounded-full bg-pink blur-3xl"></div>
+        <div class="absolute bottom-20 left-10 w-96 h-96 rounded-full bg-pink blur-3xl"></div>
+      </div>
+
+      <div class="relative z-10 text-center px-4 max-w-4xl mx-auto">
+        <p class="text-pink font-body tracking-[0.3em] uppercase text-sm mb-4">Honoring Excellence</p>
+        <h1 class="font-display text-5xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight text-slate-800">
+          Legacy <span class="text-pink">Builders</span>
+        </h1>
+        <p class="text-xl text-slate-700 mb-8 font-light max-w-2xl mx-auto">
+          Women past and present who have shaped our communities, broken barriers, and built lasting foundations for the next generation.
+        </p>
+      </div>
+    </header>
+
+    <!-- Filters -->
+    <section class="py-8 bg-white border-b border-pink-100 sticky top-[72px] z-40">
+      <div class="max-w-6xl mx-auto px-4 flex flex-wrap justify-center gap-3">
+        <button onclick="filterBuilders('all')" class="filter-btn active px-6 py-2 rounded-full border-2 border-pink text-pink font-semibold hover:bg-pink hover:text-white transition-all" data-filter="all">
+          All Builders
+        </button>
+        <button onclick="filterBuilders('present')" class="filter-btn px-6 py-2 rounded-full border-2 border-pink text-pink font-semibold hover:bg-pink hover:text-white transition-all" data-filter="present">
+          Present Leaders
+        </button>
+        <button onclick="filterBuilders('past')" class="filter-btn px-6 py-2 rounded-full border-2 border-pink text-pink font-semibold hover:bg-pink hover:text-white transition-all" data-filter="past">
+          Historical Figures
+        </button>
+      </div>
+    </section>
+
+    <!-- Gallery Grid -->
+    <section class="py-16 bg-gradient-to-b from-pink-50/50 to-white">
+      <div class="max-w-7xl mx-auto px-4">
+        <div id="builders-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+          <!-- Cards injected via JavaScript -->
+        </div>
+
+        <!-- Empty state -->
+        <div id="empty-state" class="hidden text-center py-20">
+          <p class="text-slate-500 text-lg">No legacy builders found in this category.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Nominate CTA -->
+    <section class="py-20 bg-white">
+      <div class="max-w-4xl mx-auto px-4">
+        <div class="bg-gradient-to-br from-pink-100 to-purple-100 rounded-2xl p-10 md:p-12 border-2 border-pink-200 shadow-lg text-center">
+          <h3 class="font-display text-3xl font-bold text-pink mb-4">Know a Legacy Builder?</h3>
+          <p class="text-slate-700 mb-8 max-w-2xl mx-auto text-lg">
+            Submit a woman from your chapter to be featured in our Legacy Builders gallery. 
+            Share her story and inspire the next generation of leaders.
+          </p>
+          <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <a href="index.html#booklet" class="gradient-pink text-white font-semibold px-8 py-4 rounded-full hover:scale-105 transition-transform inline-flex items-center justify-center gap-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+              </svg>
+              Submit a Profile
+            </a>
+            <a href="mailto:${LINKS.committee_email}" class="border-2 border-pink text-pink px-8 py-4 rounded-full hover:bg-pink hover:text-white transition-all inline-flex items-center justify-center gap-2">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+              </svg>
+              Contact Committee
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t-2 border-pink-200 py-12">
+      <div class="max-w-6xl mx-auto px-4">
+        <div class="grid md:grid-cols-3 gap-8 mb-8">
+          <div>
+            <a href="index.html" class="flex items-center gap-3 mb-4 hover:opacity-90 transition-opacity">
+              <img src="jjoalogo.jpg" alt="Jack and Jill of America, Inc. logo" class="w-14 h-14 rounded-full object-contain bg-white border border-pink-200 shadow-sm" />
+              <div>
+                <p class="font-display text-pink">Jack and Jill of America, Inc.</p>
+                <p class="text-xs text-slate-600">South Central Region</p>
+              </div>
+            </a>
+            <p class="text-slate-600 text-sm">Women's History Month</p>
+          </div>
+
+          <div>
+            <h4 class="font-display text-pink font-bold mb-4">Explore</h4>
+            <ul class="space-y-2 text-slate-700 text-sm">
+              <li><a href="index.html" class="hover:text-pink transition-colors">Campaign Home</a></li>
+              <li><a href="events.html" class="hover:text-pink transition-colors">Events & Recaps</a></li>
+              <li><a href="index.html#sponsor" class="hover:text-pink transition-colors">Sponsorship</a></li>
+              <li><a href="index.html#booklet" class="hover:text-pink transition-colors">Legacy Booklet</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 class="font-display text-pink font-bold mb-4">Connect</h4>
+            <p class="text-slate-600 text-sm mb-4">Share your legacy stories.</p>
+            <p class="text-pink font-semibold mb-2">#HerStrides4Legacy</p>
+            <a id="footer-instagram" href="#" target="_blank" rel="noopener noreferrer" class="inline-block text-pink hover:underline font-semibold">
+              Follow us on Instagram →
+            </a>
+          </div>
+        </div>
+
+        <div class="section-divider mb-8"></div>
+        <div class="text-center text-slate-600 text-sm">
+          <p>© 2026 Jack and Jill of America, Inc. - South Central Region. All rights reserved.</p>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- PDF Modal -->
+  <div id="pdfModal" class="pdf-modal-overlay" aria-hidden="true">
+    <div class="pdf-modal-content">
+      <div class="pdf-modal-header">
+        <div>
+          <h3 id="pdf-title" class="font-display text-xl font-bold">Legacy Builder Profile</h3>
+          <p id="pdf-subtitle" class="text-white/80 text-sm">Jack and Jill SCR Women's History Month</p>
+        </div>
+        <button onclick="closePdfModal()" class="pdf-modal-close" aria-label="Close profile">×</button>
+      </div>
+      <iframe id="pdf-frame" class="pdf-iframe" src=""></iframe>
+      <div class="bg-slate-50 p-4 border-t border-slate-200 flex justify-between items-center">
+        <p class="text-slate-600 text-sm">Having trouble viewing? <a id="pdf-download" href="#" target="_blank" class="text-pink font-semibold hover:underline">Download PDF</a></p>
+        <button onclick="closePdfModal()" class="text-slate-600 hover:text-slate-800 font-semibold text-sm">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Link wiring
+    document.getElementById('nav-instagram').href = LINKS.instagram;
+    document.getElementById('footer-instagram').href = LINKS.instagram;
+
+    // Mobile menu
+    const mobileBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    // Render builders
+    function renderBuilders(filter = 'all') {
+      const grid = document.getElementById('builders-grid');
+      const emptyState = document.getElementById('empty-state');
+      
+      const filtered = filter === 'all' 
+        ? legacyBuilders 
+        : legacyBuilders.filter(b => b.era === filter);
+      
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      
+      emptyState.classList.add('hidden');
+      
+      grid.innerHTML = filtered.map(builder => `
+        <div class="bg-white rounded-2xl overflow-hidden border-2 border-pink-100 card-hover shadow-lg group cursor-pointer" onclick="openProfile(${builder.id})">
+          <div class="relative overflow-hidden">
+            <img src="${builder.image}" alt="${builder.name}" class="builder-image w-full object-cover" onerror="this.src='placeholder-builder.jpg'" />
+            <div class="absolute inset-0 bg-gradient-to-t from-pink-900/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-center pb-4">
+              <span class="bg-white/90 text-pink font-semibold px-4 py-2 rounded-full text-sm shadow-lg">
+                View Full Profile →
+              </span>
+            </div>
+            ${builder.era === 'past' ? '<span class="absolute top-3 left-3 bg-amber-500 text-white text-xs font-bold px-3 py-1 rounded-full">Historical</span>' : '<span class="absolute top-3 left-3 bg-pink text-white text-xs font-bold px-3 py-1 rounded-full">Current</span>'}
+          </div>
+          
+          <div class="p-6">
+            <h3 class="font-display text-xl font-bold text-slate-800 mb-1 group-hover:text-pink transition-colors">${builder.name}</h3>
+            <p class="text-pink font-semibold text-sm mb-3">${builder.city} • ${builder.chapter}</p>
+            <p class="text-slate-600 text-sm leading-relaxed italic">"${builder.legacyLine}"</p>
+            
+            <div class="mt-4 pt-4 border-t border-pink-100 flex items-center justify-between">
+              <span class="text-xs text-slate-500 font-medium uppercase tracking-wider">Legacy Builder</span>
+              <svg class="w-5 h-5 text-pink transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Filter functionality
+    function filterBuilders(type) {
+      // Update buttons
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        if (btn.dataset.filter === type) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+      
+      // Render
+      renderBuilders(type);
+    }
+
+    // PDF Modal
+    function openProfile(id) {
+      const builder = legacyBuilders.find(b => b.id === id);
+      if (!builder) return;
+      
+      const modal = document.getElementById('pdfModal');
+      const frame = document.getElementById('pdf-frame');
+      const title = document.getElementById('pdf-title');
+      const subtitle = document.getElementById('pdf-subtitle');
+      const download = document.getElementById('pdf-download');
+      
+      title.textContent = builder.name;
+      subtitle.textContent = `${builder.chapter} • ${builder.city}`;
+      frame.src = builder.pdfUrl;
+      download.href = builder.pdfUrl;
+      
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closePdfModal() {
+      const modal = document.getElementById('pdfModal');
+      const frame = document.getElementById('pdf-frame');
+      
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+      frame.src = ''; // Clear iframe to stop loading
+      document.body.style.overflow = '';
+    }
+
+    // Close on outside click
+    document.getElementById('pdfModal').addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) closePdfModal();
+    });
+
+    // ESC key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closePdfModal();
+    });
+
+    // Initial render
+    renderBuilders();
+  </script>
+</body>
+</html>
